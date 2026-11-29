@@ -59,22 +59,22 @@ class PersonalMedicoController extends Controller
     }
 
     public function show(PersonalMedico $personalMedico)
-    {
-        $personalMedico->loadCount('citas');
+{
+    $personalMedico->load('user')->loadCount('citas');
 
-        $proximasCitas = $personalMedico->citas()
-            ->with('paciente')
-            ->where('estado', 'programada')
-            ->where('fecha_hora', '>=', now())
-            ->orderBy('fecha_hora')
-            ->limit(10)
-            ->get();
+    $proximasCitas = $personalMedico->citas()
+        ->with('paciente')
+        ->whereIn('estado', ['pendiente', 'confirmada'])
+        ->where('fecha_hora', '>=', now())
+        ->orderBy('fecha_hora')
+        ->limit(10)
+        ->get();
 
-        return view('personal-medico.show', [
-            'medico'        => $personalMedico,
-            'proximasCitas' => $proximasCitas,
-        ]);
-    }
+    return view('personal-medico.show', [
+        'medico'        => $personalMedico,
+        'proximasCitas' => $proximasCitas,
+    ]);
+}
 
     public function edit(PersonalMedico $personalMedico)
 {
