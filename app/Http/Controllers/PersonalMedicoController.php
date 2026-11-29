@@ -6,6 +6,7 @@ use App\Models\PersonalMedico;
 use App\Http\Requests\StorePersonalMedicoRequest;
 use App\Http\Requests\UpdatePersonalMedicoRequest;
 use Illuminate\Http\Request;
+use App\Models\User;
 
 class PersonalMedicoController extends Controller
 {
@@ -22,8 +23,8 @@ class PersonalMedicoController extends Controller
             ->when($buscar, function ($q, $buscar) {
                 $q->where(function ($q) use ($buscar) {
                     $q->where('apellidos', 'ilike', "%$buscar%")
-                      ->orWhere('dni', 'like', "$buscar%")
-                      ->orWhere('colegiatura', 'like', "$buscar%");
+                        ->orWhere('dni', 'like', "$buscar%")
+                        ->orWhere('colegiatura', 'like', "$buscar%");
                 });
             })
             ->withCount('citas')
@@ -38,8 +39,14 @@ class PersonalMedicoController extends Controller
     public function create()
     {
         $especialidades = PersonalMedico::ESPECIALIDADES;
+        $medico = new PersonalMedico();
+        $cuentas = $this->cuentasDisponibles();
 
-        return view('personal-medico.create', compact('especialidades'));
+        return view('personal-medico.create', compact(
+            'especialidades',
+            'medico',
+            'cuentas'
+        ));
     }
 
     public function store(StorePersonalMedicoRequest $request)
@@ -70,14 +77,17 @@ class PersonalMedicoController extends Controller
     }
 
     public function edit(PersonalMedico $personalMedico)
-    {
-        $especialidades = PersonalMedico::ESPECIALIDADES;
+{
+    $especialidades = PersonalMedico::ESPECIALIDADES;
+    $medico = $personalMedico;
+    $cuentas = $this->cuentasDisponibles($medico);
 
-        return view('personal-medico.edit', [
-            'medico'         => $personalMedico,
-            'especialidades' => $especialidades,
-        ]);
-    }
+    return view('personal-medico.edit', compact(
+        'medico',
+        'especialidades',
+        'cuentas'
+    ));
+}
 
     public function update(UpdatePersonalMedicoRequest $request, PersonalMedico $personalMedico)
     {
@@ -111,4 +121,18 @@ class PersonalMedicoController extends Controller
 
         return back()->with('ok', $mensaje);
     }
+
+    private function cuentasDisponibles(?PersonalMedico $medico = null)
+{
+    return User::where('rol', 'personal_medico')
+        ->where(function ($q) use ($medico) {
+            $q->whereDoesntHave('personalMedico');
+
+            if ($medico?->user_id) {
+                $q->orWhere('id', $medico->user_id);
+            }
+        })
+        ->orderBy('name')
+        ->get();
+}
 }
