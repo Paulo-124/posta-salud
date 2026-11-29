@@ -25,8 +25,11 @@ class PersonalMedico extends Model
     ];
 
     public const ESPECIALIDADES = [
-        'Medicina general', 'Obstetricia', 'Enfermería',
-        'Odontología', 'Pediatría',
+        'Medicina General',
+        'Obstetricia',
+        'Enfermería',
+        'Odontología',
+        'Pediatría',
     ];
 
     protected function casts(): array
