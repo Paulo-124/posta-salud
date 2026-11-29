@@ -98,29 +98,32 @@ class PersonalMedicoController extends Controller
             ->with('ok', 'Datos actualizados correctamente.');
     }
 
-    public function cambiarEstado(PersonalMedico $personalMedico)
-    {
-        // Si se va a desactivar, verificar que no tenga citas futuras programadas
-        if ($personalMedico->activo) {
-            $citasPendientes = $personalMedico->citas()
-                ->where('estado', 'programada')
-                ->where('fecha_hora', '>=', now())
-                ->count();
 
-            if ($citasPendientes > 0) {
-                return back()->with('error',
-                    "No se puede desactivar: el profesional tiene {$citasPendientes} cita(s) programada(s) pendiente(s).");
-            }
+public function cambiarEstado(PersonalMedico $personalMedico)
+{
+    if ($personalMedico->activo) {
+        $citasPendientes = $personalMedico->citas()
+            ->whereIn('estado', ['pendiente', 'confirmada'])
+            ->where('fecha_hora', '>=', now())
+            ->count();
+
+        $personalMedico->update(['activo' => false]);
+
+        if ($citasPendientes > 0) {
+            return back()->with(
+                'advertencia',
+                "Profesional desactivado. Tiene {$citasPendientes} cita(s) futura(s) pendiente(s) o confirmada(s) que requieren atenciÃ³n."
+            );
         }
 
-        $personalMedico->update(['activo' => ! $personalMedico->activo]);
-
-        $mensaje = $personalMedico->activo
-            ? 'Profesional reactivado correctamente.'
-            : 'Profesional desactivado correctamente.';
-
-        return back()->with('ok', $mensaje);
+        return back()->with('ok', 'Profesional desactivado correctamente.');
     }
+
+    $personalMedico->update(['activo' => true]);
+
+    return back()->with('ok', 'Profesional reactivado correctamente.');
+}
+
 
     private function cuentasDisponibles(?PersonalMedico $medico = null)
 {
