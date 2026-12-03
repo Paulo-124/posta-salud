@@ -169,3 +169,33 @@ php artisan migrate:fresh --seed
 - PostgreSQL 18.6
 - Laragon
 - Git y GitHub
+
+
+## Cuentas de prueba
+
+Las siguientes cuentas se utilizaron para verificar la autenticación y el control de acceso por roles:
+
+| Usuario | Rol |
+|---|---|
+| admin@posta.test | Administrador |
+| medico@posta.test | Personal médico |
+| recepcion@posta.test | Recepción |
+| medico2@posta.test | Personal médico |
+
+## Matriz de permisos
+
+| Funcionalidad | Administrador | Personal médico | Recepción |
+|---|:---:|:---:|:---:|
+| Iniciar sesión | Sí | Sí | Sí |
+| Consultar pacientes | Sí | Sí | Sí |
+| Registrar pacientes | Sí | No | Sí |
+| Editar pacientes | Sí | No | Sí |
+| Eliminar pacientes | Sí | No | No |
+| Gestionar personal médico | Sí | No | No |
+| Gestionar usuarios | Sí | No | No |
+
+## Pruebas de autenticación y roles
+
+Los resultados de los 19 casos de prueba de la Guía 05 se encuentran documentados en:
+
+`docs/pruebas/guia05-autenticacion-roles.md`
