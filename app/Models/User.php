@@ -32,7 +32,20 @@ class User extends Authenticatable
     }
     public function personalMedico(): HasOne
     {
-    return $this->hasOne(PersonalMedico::class);
+        return $this->hasOne(PersonalMedico::class);
     }
 
+    public function tieneRol(string $rol): bool
+    {
+        return $this->rol === $rol;
+    }
+    public function nombreRol(): string
+    {
+        return match ($this->rol) {
+            'administrador' => 'Administrador',
+            'medico' => 'Médico',
+            'recepcion' => 'Recepción',
+            default => 'Sin rol',
+        };
+    }
 }
