@@ -18,6 +18,12 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+        public const ROLES = [
+        'administrador' => 'Administrador',
+        'personal_medico' => 'Personal médico',
+        'recepcion' => 'Recepción',
+    ];
+
     /**
      * Get the attributes that should be cast.
      *

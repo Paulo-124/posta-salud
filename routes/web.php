@@ -4,6 +4,7 @@ use App\Http\Controllers\PacienteController;
 use App\Http\Controllers\PersonalMedicoController;
 use App\Http\Controllers\SesionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UsuarioController;
 
 // Usuarios que NO han iniciado sesión
 Route::middleware('guest')->group(function () {
@@ -31,6 +32,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('personal-medico', PersonalMedicoController::class)
             ->parameters(['personal-medico' => 'personalMedico'])
             ->except(['destroy']);
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->parameters(['usuarios' => 'usuario'])
+            ->except(['show']);
 
         Route::patch('personal-medico/{personalMedico}/estado',
             [PersonalMedicoController::class, 'cambiarEstado'])
